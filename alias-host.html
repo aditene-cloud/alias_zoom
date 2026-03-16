@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אליאס קוביה — מסך מנחה</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rubik',sans-serif;background:#0f0f1a;color:#f5f5f5;min-height:100vh;min-height:100dvh;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+.app{max-width:480px;margin:0 auto;padding:12px;text-align:center}
+h1{font-family:'Secular One',sans-serif;font-size:clamp(1.6rem,5vw,2.2rem);background:linear-gradient(135deg,#ff6b6b,#feca57,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
+.badge{display:inline-block;background:rgba(255,255,255,.08);color:#8888aa;font-size:.75rem;font-weight:600;padding:3px 12px;border-radius:20px;margin-bottom:14px}
+.sub{color:#8888aa;font-size:.85rem;margin-bottom:18px}
+
+/* Scoreboard */
+.sb{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.sb-box{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 18px;min-width:120px;transition:.3s}
+.sb-box.on{border-color:rgba(254,202,87,.5);box-shadow:0 0 20px rgba(254,202,87,.12)}
+.sb-lab{font-size:.75rem;color:#8888aa;margin-bottom:1px}
+.sb-pts{font-family:'Secular One',sans-serif;font-size:2.2rem}
+.sb-btns{margin-top:3px}
+.sb-btn{
+  width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.06);color:#f5f5f5;font-size:1rem;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin:0 2px;transition:.15s;
+}
+.sb-btn:hover{background:rgba(255,255,255,.15)}
+
+.round-info{font-family:'Secular One',sans-serif;font-size:clamp(.8rem,2.5vw,1rem);color:#feca57;margin-bottom:12px}
+
+/* Timer config */
+.tcfg{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.tcb{font-family:'Rubik',sans-serif;font-size:.78rem;font-weight:600;background:rgba(255,255,255,.08);color:#8888aa;border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:5px 12px;cursor:pointer;transition:.2s}
+.tcb:hover{background:rgba(255,255,255,.14);color:#f5f5f5}
+.tcb.act{background:#54a0ff;color:#fff;border-color:#54a0ff}
+
+/* Dice area */
+.dice-area{margin:12px 0}
+.dice-row{display:flex;align-items:center;justify-content:center;gap:14px}
+.dice{
+  width:70px;height:70px;background:linear-gradient(145deg,#2a2a4a,#1e1e3a);
+  border:2px solid rgba(255,255,255,.1);border-radius:15px;
+  display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+  cursor:pointer;transition:.15s;box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.dice:active{transform:scale(.92)}
+.dice.rolling{animation:dr .4s}
+@keyframes dr{0%{transform:rotate(0) scale(1)}25%{transform:rotate(90deg) scale(1.1)}50%{transform:rotate(180deg) scale(1)}75%{transform:rotate(270deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+.rbtn{font-family:'Rubik',sans-serif;font-weight:700;font-size:1rem;background:linear-gradient(135deg,#feca57,#ff9f43);color:#1a1a2e;border:none;border-radius:12px;padding:11px 24px;cursor:pointer;transition:.2s;box-shadow:0 4px 14px rgba(254,202,87,.25)}
+.rbtn:hover{box-shadow:0 6px 22px rgba(254,202,87,.4);transform:translateY(-2px)}
+.rbtn:active{transform:scale(.95)}
+.dice-result{font-family:'Secular One',sans-serif;font-size:1.1rem;color:#feca57;margin-top:8px}
+
+/* Timer display */
+.timer-section{margin:12px 0}
+.timer-num{font-family:'Secular One',sans-serif;font-size:clamp(3rem,10vw,4rem);font-variant-numeric:tabular-nums;transition:color .3s;line-height:1}
+.timer-num.warn{color:#ff6b6b;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.tbar{width:100%;height:7px;background:rgba(255,255,255,.08);border-radius:4px;margin:6px 0;overflow:hidden}
+.tfill{height:100%;border-radius:4px;background:linear-gradient(90deg,#48dbfb,#54a0ff);transition:width .25s linear}
+.tfill.warn{background:linear-gradient(90deg,#ff6b6b,#feca57)}
+.turn-label{font-family:'Secular One',sans-serif;font-size:clamp(1rem,3vw,1.2rem);color:#54a0ff;margin-bottom:4px}
+.timer-msg{font-size:.9rem;color:#8888aa;margin-top:8px}
+
+/* Timer controls during play */
+.timer-btns{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.tbtn{font-family:'Rubik',sans-serif;font-weight:600;font-size:.85rem;border:none;border-radius:10px;padding:7px 18px;cursor:pointer;transition:.2s}
+.tbtn-start{background:linear-gradient(135deg,#1dd1a1,#10ac84);color:#fff}
+.tbtn-pause{background:linear-gradient(135deg,#feca57,#ff9f43);color:#1a1a2e}
+.tbtn-stop{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff}
+.tbtn:hover{transform:translateY(-2px)}
+
+/* Contest section */
+.contest{margin:12px 0;padding:12px;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);border-radius:14px}
+.contest h3{font-family:'Secular One',sans-serif;font-size:1.05rem;color:#ff6b6b;margin-bottom:6px}
+.contest p{font-size:.8rem;color:#aaa;margin-bottom:8px}
+.contest-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cbtn{font-family:'Rubik',sans-serif;font-weight:700;font-size:.9rem;border:none;border-radius:11px;padding:9px 20px;cursor:pointer;transition:.2s}
+.cbtn:active{transform:scale(.93)}
+.c-t1{background:linear-gradient(135deg,#54a0ff,#2e86de);color:#fff}
+.c-t2{background:linear-gradient(135deg,#ff9ff3,#f368e0);color:#fff}
+.c-skip{background:rgba(255,255,255,.1);color:#aaa}
+
+/* Next round */
+.next-round{margin:12px 0}
+.nr-btn{font-family:'Rubik',sans-serif;font-weight:700;font-size:1rem;background:linear-gradient(135deg,#feca57,#ff9f43);color:#1a1a2e;border:none;border-radius:12px;padding:11px 28px;cursor:pointer;transition:.2s}
+.nr-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(254,202,87,.4)}
+.round-summary{font-size:.95rem;color:#aaa;margin-bottom:10px;line-height:1.5}
+
+/* Bottom */
+.brow{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.bbtn{font-family:'Rubik',sans-serif;font-size:.8rem;font-weight:600;background:rgba(255,255,255,.06);color:#8888aa;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:6px 14px;cursor:pointer;transition:.2s}
+.bbtn:hover{background:rgba(255,255,255,.1);color:#f5f5f5}
+
+/* Overlay for game end */
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,15,26,.93);display:flex;align-items:center;justify-content:center;z-index:100}
+.ov-box{background:#1e1e3a;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.5);max-width:380px;width:90%}
+.ov-box h2{font-family:'Secular One',sans-serif;font-size:2rem;margin-bottom:8px;color:#1dd1a1}
+.ov-box p{color:#ccc;margin-bottom:14px;font-size:1.1rem}
+.ov-scores{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.ov-ts{background:rgba(255,255,255,.05);border-radius:14px;padding:14px 22px;min-width:120px}
+.ov-ts .lab{font-size:.85rem;color:#8888aa}
+.ov-ts .pts{font-family:'Secular One',sans-serif;font-size:2.4rem}
+
+.hidden{display:none!important}
+
+/* Instructions overlay */
+.instr{position:fixed;top:0;left:0;right:0;bottom:0;background:#0f0f1a;display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.instr-box{background:#1e1e3a;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.5);max-width:420px;width:100%}
+.instr-box h2{font-family:'Secular One',sans-serif;font-size:2rem;color:#feca57;margin-bottom:14px}
+.instr-box .steps{text-align:right;color:#ccc;font-size:.92rem;line-height:1.8;margin-bottom:18px}
+.instr-box .steps b{color:#f5f5f5}
+.instr-box .step-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;font-family:'Secular One',sans-serif;font-size:.8rem;color:#1a1a2e;font-weight:800;margin-left:6px}
+.sn1{background:#ff6b6b}.sn2{background:#feca57}.sn3{background:#48dbfb}.sn4{background:#ff9ff3}.sn5{background:#1dd1a1}.sn6{background:#54a0ff}
+.instr-btn{font-family:'Rubik',sans-serif;font-weight:700;font-size:1.15rem;background:linear-gradient(135deg,#feca57,#ff9f43);color:#1a1a2e;border:none;border-radius:14px;padding:14px 36px;cursor:pointer;transition:.2s;box-shadow:0 4px 18px rgba(254,202,87,.25)}
+.instr-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(254,202,87,.4)}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>אליאס קוביה</h1>
+
+  <!-- Scoreboard -->
+  <div class="sb">
+    <div class="sb-box on" id="sb1">
+      <div class="sb-lab">קבוצה 1</div>
+      <div class="sb-pts" id="sp1">0</div>
+      <div class="sb-btns">
+        <button class="sb-btn" onclick="sc(0,-1)">−</button>
+        <button class="sb-btn" onclick="sc(0,1)">+</button>
+      </div>
+    </div>
+    <div class="sb-box" id="sb2">
+      <div class="sb-lab">קבוצה 2</div>
+      <div class="sb-pts" id="sp2">0</div>
+      <div class="sb-btns">
+        <button class="sb-btn" onclick="sc(1,-1)">−</button>
+        <button class="sb-btn" onclick="sc(1,1)">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="round-info" id="roundInfo">סבב 1 מתוך 20 · תור קבוצה 1</div>
+
+  <!-- PHASE: Setup (dice + timer config) -->
+  <div id="phSetup">
+    <div class="tcfg">
+      <button class="tcb" onclick="setDur(30)">30 שניות</button>
+      <button class="tcb act" onclick="setDur(60)">60 שניות</button>
+      <button class="tcb" onclick="setDur(90)">90 שניות</button>
+    </div>
+    <div class="dice-area">
+      <div class="dice-row">
+        <button class="rbtn" onclick="roll()">🎲 הטילו קוביה!</button>
+        <div class="dice" id="dice" onclick="roll()">🎲</div>
+      </div>
+      <div class="dice-result" id="diceResult">הטילו קוביה כדי להתחיל</div>
+    </div>
+  </div>
+
+  <!-- PHASE: Playing (timer running) -->
+  <div id="phPlay" class="hidden">
+    <div class="turn-label" id="turnLabel">תור קבוצה 1</div>
+    <div class="dice-result" id="diceNum" style="margin-bottom:8px"></div>
+    <div class="timer-section">
+      <div class="timer-num" id="tDisp">01:00</div>
+      <div class="tbar"><div class="tfill" id="tFill" style="width:100%"></div></div>
+    </div>
+    <div class="timer-btns" id="timerBtns">
+      <button class="tbtn tbtn-start" id="btnStart" onclick="startTimer()">▶ התחל טיימר</button>
+      <button class="tbtn tbtn-pause hidden" id="btnPause" onclick="pauseTimer()">⏸ עצור</button>
+    </div>
+  </div>
+
+  <!-- PHASE: Times up — contest -->
+  <div id="phContest" class="hidden">
+    <div class="turn-label">⏰ נגמר הזמן!</div>
+    <div class="contest">
+      <h3>כרטיסייה אחרונה פתוחה!</h3>
+      <p>מי ענה ראשון?</p>
+      <div class="contest-btns">
+        <button class="cbtn c-t1" onclick="contest(0)">קבוצה 1</button>
+        <button class="cbtn c-t2" onclick="contest(1)">קבוצה 2</button>
+        <button class="cbtn c-skip" onclick="contest(-1)">אף אחד</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE: Round end — enter score + summary -->
+  <div id="phRoundEnd" class="hidden">
+    <div class="turn-label" id="reTitle"></div>
+    <div style="margin:16px 0">
+      <p style="color:#aaa;font-size:.95rem;margin-bottom:8px" id="reAsk"></p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+        <button class="sb-btn" style="width:40px;height:40px;font-size:1.3rem" onclick="adjRound(-1)">−</button>
+        <span style="font-family:'Secular One',sans-serif;font-size:3rem" id="reCount">0</span>
+        <button class="sb-btn" style="width:40px;height:40px;font-size:1.3rem" onclick="adjRound(1)">+</button>
+      </div>
+    </div>
+    <div class="round-summary" id="reSummary"></div>
+    <div class="next-round">
+      <button class="nr-btn" id="reBtn" onclick="finishRound()">אישור וסבב הבא →</button>
+    </div>
+  </div>
+
+  <div class="brow">
+    <button class="bbtn" onclick="resetAll()">משחק חדש</button>
+  </div>
+</div>
+
+<!-- Instructions overlay -->
+<div class="instr" id="instrOv">
+  <div class="instr-box">
+    <h2>🎲 אליאס קוביה — הוראות למנחים</h2>
+    <div class="steps">
+      <span class="step-num sn1">1</span> <b>שתפו מסך</b> של הדף הזה בזום — כולם יראו את הקוביה, הטיימר והניקוד<br>
+      <span class="step-num sn2">2</span> <b>שלחו בצ'אט פרטי</b> את לינק המשתתף למי שמסביר בתור הזה<br>
+      <span class="step-num sn3">3</span> <b>הטילו קוביה</b> — המספר שיצא קובע איזו מילה להסביר בכל כרטיסייה<br>
+      <span class="step-num sn4">4</span> <b>הפעילו את הטיימר</b> כשהמסביר/ה מוכן/ה — הוא/היא לוחץ/ת "הבא" או "עבור" אצלו/ה בטלפון<br>
+      <span class="step-num sn5">5</span> <b>כשנגמר הזמן</b> — הכרטיסייה האחרונה פתוחה לכולם. סמנו מי ענה ראשון<br>
+      <span class="step-num sn6">6</span> <b>הזינו את הניקוד</b> — שאלו את המסביר/ה כמה הצלחות היו ועדכנו<br><br>
+      <span style="color:#8888aa;font-size:.82rem">המשחק כולל 20 סבבים (10 לכל קבוצה). בהצלחה!</span>
+    </div>
+    <button class="instr-btn" onclick="document.getElementById('instrOv').classList.add('hidden')">הבנתי! בואו נתחיל 🎉</button>
+  </div>
+</div>
+
+<!-- Game end overlay -->
+<div class="ov hidden" id="ovEnd">
+  <div class="ov-box">
+    <h2 id="endTitle">🏆 המשחק נגמר!</h2>
+    <p id="endMsg"></p>
+    <div class="ov-scores">
+      <div class="ov-ts"><div class="lab">קבוצה 1</div><div class="pts" id="oe1">0</div></div>
+      <div class="ov-ts"><div class="lab">קבוצה 2</div><div class="pts" id="oe2">0</div></div>
+    </div>
+    <button class="nr-btn" onclick="resetAll()">משחק חדש</button>
+  </div>
+</div>
+
+<script>
+const ROUNDS=20;
+let scores=[0,0], round=0, dur=60, rem=60, tiv=null;
+let rolledNum=0, roundCount=0, contestPt=0;
+
+function curTeam(){return round%2===0?0:1}
+function tn(t){return 'קבוצה '+(t+1)}
+
+function updateSB(){
+  document.getElementById('sp1').textContent=scores[0];
+  document.getElementById('sp2').textContent=scores[1];
+  const ct=curTeam();
+  document.getElementById('sb1').classList.toggle('on',ct===0);
+  document.getElementById('sb2').classList.toggle('on',ct===1);
+  document.getElementById('roundInfo').textContent=`סבב ${round+1} מתוך ${ROUNDS} · תור ${tn(ct)}`;
+}
+
+function sc(t,d){scores[t]=Math.max(0,scores[t]+d);updateSB()}
+
+function setDur(s){dur=s;rem=s;document.querySelectorAll('.tcb').forEach(b=>b.classList.remove('act'));event.target.classList.add('act')}
+
+function showPhase(id){['phSetup','phPlay','phContest','phRoundEnd'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+
+// ---- DICE ----
+function roll(){
+  const d=document.getElementById('dice');
+  d.classList.remove('rolling');void d.offsetWidth;d.classList.add('rolling');
+  const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let n=0;
+  const iv=setInterval(()=>{d.textContent=faces[0|Math.random()*6];n++;
+    if(n>10){clearInterval(iv);
+      rolledNum=1+Math.floor(Math.random()*6);
+      d.textContent=faces[rolledNum-1];
+      document.getElementById('diceResult').textContent=`יצא ${rolledNum}!`;
+      // Move to play phase
+      setTimeout(()=>{
+        document.getElementById('diceNum').textContent=`🎲 מילה מספר ${rolledNum}`;
+        document.getElementById('turnLabel').textContent=`תור ${tn(curTeam())}`;
+        rem=dur;updateTimerDisp();
+        document.getElementById('btnStart').classList.remove('hidden');
+        document.getElementById('btnPause').classList.add('hidden');
+        showPhase('phPlay');
+      },1200);
+    }
+  },55);
+}
+
+// ---- TIMER ----
+function updateTimerDisp(){
+  const m=Math.floor(rem/60),s=rem%60;
+  const d=document.getElementById('tDisp');
+  d.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const w=rem<=10;d.classList.toggle('warn',w);
+  const f=document.getElementById('tFill');
+  f.style.width=((rem/dur)*100)+'%';f.classList.toggle('warn',w);
+}
+
+function startTimer(){
+  document.getElementById('btnStart').classList.add('hidden');
+  document.getElementById('btnPause').classList.remove('hidden');
+  tiv=setInterval(()=>{
+    rem--;updateTimerDisp();
+    if(rem<=0){clearInterval(tiv);tiv=null;timesUp()}
+  },1000);
+}
+
+function pauseTimer(){
+  if(tiv){clearInterval(tiv);tiv=null;
+    document.getElementById('btnPause').classList.add('hidden');
+    document.getElementById('btnStart').classList.remove('hidden');
+    document.getElementById('btnStart').textContent='▶ המשך';
+  }
+}
+
+function timesUp(){
+  contestPt=0;
+  showPhase('phContest');
+}
+
+// ---- CONTEST ----
+function contest(team){
+  contestPt=team>=0?1:0;
+  if(team>=0)scores[team]++;
+  updateSB();
+  // Move to round end — ask for score entry
+  roundCount=0;
+  const ct=curTeam();
+  document.getElementById('reTitle').textContent=`סיום סבב — ${tn(ct)}`;
+  document.getElementById('reAsk').textContent=`כמה מילים ${tn(ct)} הצליחה?`;
+  document.getElementById('reCount').textContent='0';
+  document.getElementById('reSummary').textContent='';
+  if(round>=ROUNDS-1){
+    document.getElementById('reBtn').textContent='סיום משחק 🏆';
+  } else {
+    document.getElementById('reBtn').textContent=`אישור → סבב ${round+2}`;
+  }
+  showPhase('phRoundEnd');
+}
+
+function adjRound(d){roundCount=Math.max(0,roundCount+d);document.getElementById('reCount').textContent=roundCount}
+
+function finishRound(){
+  const ct=curTeam();
+  scores[ct]+=roundCount;
+  updateSB();
+
+  if(round>=ROUNDS-1){
+    // Game over
+    document.getElementById('oe1').textContent=scores[0];
+    document.getElementById('oe2').textContent=scores[1];
+    let msg='';
+    if(scores[0]>scores[1])msg='🎉 קבוצה 1 ניצחה!';
+    else if(scores[1]>scores[0])msg='🎉 קבוצה 2 ניצחה!';
+    else msg='🤝 תיקו!';
+    document.getElementById('endMsg').textContent=msg;
+    document.getElementById('ovEnd').classList.remove('hidden');
+    return;
+  }
+
+  round++;
+  rolledNum=0;roundCount=0;contestPt=0;
+  document.getElementById('diceResult').textContent='הטילו קוביה כדי להתחיל';
+  document.getElementById('dice').textContent='🎲';
+  document.getElementById('btnStart').textContent='▶ התחל טיימר';
+  updateSB();
+  showPhase('phSetup');
+}
+
+function resetAll(){
+  if(tiv){clearInterval(tiv);tiv=null}
+  scores=[0,0];round=0;rolledNum=0;roundCount=0;contestPt=0;rem=dur;
+  document.getElementById('ovEnd').classList.add('hidden');
+  document.getElementById('dice').textContent='🎲';
+  document.getElementById('diceResult').textContent='הטילו קוביה כדי להתחיל';
+  document.getElementById('btnStart').textContent='▶ התחל טיימר';
+  updateSB();updateTimerDisp();showPhase('phSetup');
+}
+
+updateSB();
+</script>
+</body>
+</html>

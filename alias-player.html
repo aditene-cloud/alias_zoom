@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אליאס קוביה — מסך משתתף</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rubik',sans-serif;background:#0f0f1a;color:#f5f5f5;min-height:100vh;min-height:100dvh;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+.app{max-width:420px;margin:0 auto;padding:10px;text-align:center}
+h1{font-family:'Secular One',sans-serif;font-size:clamp(1.5rem,5vw,1.8rem);background:linear-gradient(135deg,#ff6b6b,#feca57,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
+.badge{display:inline-block;background:rgba(255,255,255,.08);color:#8888aa;font-size:.68rem;font-weight:600;padding:2px 10px;border-radius:20px;margin-bottom:8px}
+
+/* Number selector */
+.num-section{margin-bottom:10px}
+.num-section p{font-size:.8rem;color:#aaa;margin-bottom:6px}
+.num-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.num-btn{
+  width:40px;height:40px;border-radius:10px;border:2px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);font-family:'Secular One',sans-serif;font-size:1.2rem;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;
+}
+.num-btn:hover{border-color:rgba(254,202,87,.4)}
+.num-btn.sel{border-color:#feca57;box-shadow:0 0 16px rgba(254,202,87,.25)}
+.n1{color:#ff6b6b}.n2{color:#feca57}.n3{color:#48dbfb}.n4{color:#ff9ff3}.n5{color:#1dd1a1}.n6{color:#54a0ff}
+
+/* Card */
+.card{
+  background:linear-gradient(145deg,#1e1e3a,#16162b);
+  border:2px solid rgba(255,255,255,.06);border-radius:16px;
+  padding:10px 10px;box-shadow:0 4px 20px rgba(0,0,0,.4);
+  min-height:200px;display:flex;flex-direction:column;justify-content:center;
+  margin-bottom:10px;
+}
+.card-hdr{font-size:.65rem;color:#8888aa;opacity:.5;margin-bottom:4px;font-weight:600}
+.wgrid{display:flex;flex-direction:column;gap:4px}
+.wrow{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.03);transition:.3s}
+.wrow.hi{border-color:rgba(254,202,87,.5);box-shadow:0 0 14px rgba(254,202,87,.12)}
+.wnum{font-family:'Secular One',sans-serif;font-size:1rem;min-width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1a1a2e;font-weight:800;flex-shrink:0}
+.wtxt{font-family:'Secular One',sans-serif;font-size:clamp(.9rem,3vw,1.05rem);flex:1;text-align:right}
+.wcat{font-size:.55rem;padding:2px 6px;border-radius:7px;background:rgba(0,0,0,.2);color:rgba(255,255,255,.45);flex-shrink:0}
+.w1 .wnum{background:#ff6b6b}.w1.hi{background:rgba(255,107,107,.07)}
+.w2 .wnum{background:#feca57}.w2.hi{background:rgba(254,202,87,.07)}
+.w3 .wnum{background:#48dbfb}.w3.hi{background:rgba(72,219,251,.07)}
+.w4 .wnum{background:#ff9ff3}.w4.hi{background:rgba(255,159,243,.07)}
+.w5 .wnum{background:#1dd1a1}.w5.hi{background:rgba(29,209,161,.07)}
+.w6 .wnum{background:#54a0ff}.w6.hi{background:rgba(84,160,255,.07)}
+
+/* Action buttons */
+.actions{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.abtn{
+  font-family:'Rubik',sans-serif;font-weight:700;font-size:1rem;
+  border:none;border-radius:12px;padding:12px 0;cursor:pointer;
+  transition:.2s;flex:1;max-width:140px;
+}
+.abtn:active{transform:scale(.93)}
+.a-green{background:linear-gradient(135deg,#1dd1a1,#10ac84);color:#fff;box-shadow:0 4px 16px rgba(29,209,161,.3)}
+.a-green:hover{box-shadow:0 6px 22px rgba(29,209,161,.45);transform:translateY(-2px)}
+.a-red{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;box-shadow:0 4px 16px rgba(255,107,107,.3)}
+.a-red:hover{box-shadow:0 6px 22px rgba(255,107,107,.45);transform:translateY(-2px)}
+
+/* Counter */
+.counter{
+  font-family:'Secular One',sans-serif;font-size:.95rem;
+  color:#1dd1a1;margin-bottom:8px;
+}
+.counter span{font-size:1.4rem}
+
+/* Shuffle */
+.brow{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.bbtn{font-family:'Rubik',sans-serif;font-size:.8rem;font-weight:600;background:rgba(255,255,255,.06);color:#8888aa;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:6px 14px;cursor:pointer;transition:.2s}
+.bbtn:hover{background:rgba(255,255,255,.1);color:#f5f5f5}
+
+/* Intro overlay */
+.intro{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,15,26,.96);display:flex;align-items:center;justify-content:center;z-index:100;padding:12px}
+.intro-box{background:#1e1e3a;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.5);max-width:340px;width:100%}
+.intro-box h2{font-family:'Secular One',sans-serif;font-size:1.4rem;color:#feca57;margin-bottom:8px}
+.intro-box p{color:#aaa;font-size:.82rem;line-height:1.6;margin-bottom:14px}
+.intro-box .rbtn{font-family:'Rubik',sans-serif;font-weight:700;font-size:.95rem;background:linear-gradient(135deg,#feca57,#ff9f43);color:#1a1a2e;border:none;border-radius:12px;padding:10px 24px;cursor:pointer;transition:.2s}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>אליאס קוביה</h1>
+  <span class="badge">מסך משתתף — רק המסביר/ה רואה את זה</span>
+
+  <!-- Number selector -->
+  <div class="num-section">
+    <p>איזה מספר יצא בקוביה?</p>
+    <div class="num-row">
+      <button class="num-btn n1" onclick="selNum(1)">1</button>
+      <button class="num-btn n2" onclick="selNum(2)">2</button>
+      <button class="num-btn n3" onclick="selNum(3)">3</button>
+      <button class="num-btn n4" onclick="selNum(4)">4</button>
+      <button class="num-btn n5" onclick="selNum(5)">5</button>
+      <button class="num-btn n6" onclick="selNum(6)">6</button>
+    </div>
+  </div>
+
+  <!-- Counter -->
+  <div class="counter">הצלחות: <span id="count">0</span></div>
+
+  <!-- Card -->
+  <div class="card" id="card">
+    <div class="card-hdr" id="cHdr"></div>
+    <div class="wgrid" id="wGrid"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="abtn a-green" onclick="correct()">✓ הבא</button>
+    <button class="abtn a-red" onclick="skip()">✗ עבור</button>
+  </div>
+
+  <div class="brow">
+    <button class="bbtn" onclick="shuffleNew()">ערבב מחדש</button>
+    <button class="bbtn" onclick="resetCount()">אפס ניקוד סבב</button>
+  </div>
+</div>
+
+<!-- Intro overlay -->
+<div class="intro" id="intro">
+  <div class="intro-box">
+    <h2>🎲 אליאס קוביה</h2>
+    <p>
+      ברוכים הבאים!<br>
+      המנחים יטילו קוביה ויגידו את המספר.<br>
+      בחרו את המספר למעלה — המילה המתאימה תודגש בכל כרטיסייה.<br><br>
+      <strong style="color:#1dd1a1">✓ הבא</strong> = הצלחתם להסביר<br>
+      <strong style="color:#ff6b6b">✗ עבור</strong> = דילוג<br><br>
+      בסוף הסבב תגידו למנחה כמה הצלחות היו.
+    </p>
+    <button class="rbtn" onclick="document.getElementById('intro').classList.add('hidden')">יאללה מתחילים!</button>
+  </div>
+</div>
+
+<script>
+const W=[
+{w:"אסטרונאוט",c:"אנשים"},{w:"שוטר",c:"אנשים"},{w:"פיראט",c:"אנשים"},{w:"נינג'ה",c:"אנשים"},{w:"מכשפה",c:"אנשים"},{w:"גיבור-על",c:"אנשים"},{w:"שף",c:"אנשים"},{w:"מציל",c:"אנשים"},{w:"בלש",c:"אנשים"},{w:"פרעה",c:"אנשים"},
+{w:"אביר",c:"אנשים"},{w:"קוסם",c:"אנשים"},{w:"רופא",c:"אנשים"},{w:"שופט",c:"אנשים"},{w:"נשיא",c:"אנשים"},{w:"צלם",c:"אנשים"},{w:"דוור",c:"אנשים"},{w:"כבאי",c:"אנשים"},{w:"ליצן",c:"אנשים"},{w:"מרגל",c:"אנשים"},
+{w:"סמוראי",c:"אנשים"},{w:"גלדיאטור",c:"אנשים"},{w:"טייס",c:"אנשים"},{w:"מלצר",c:"אנשים"},{w:"נגר",c:"אנשים"},{w:"זמר",c:"אנשים"},{w:"שחקן",c:"אנשים"},{w:"עיתונאי",c:"אנשים"},{w:"מאמן",c:"אנשים"},{w:"ספר",c:"אנשים"},
+{w:"שודד",c:"אנשים"},{w:"צוללן",c:"אנשים"},{w:"שליח",c:"אנשים"},{w:"מפקד",c:"אנשים"},{w:"שגריר",c:"אנשים"},{w:"מורה",c:"אנשים"},{w:"קברניט",c:"אנשים"},{w:"חוקר פרטי",c:"אנשים"},{w:"רוקח",c:"אנשים"},{w:"גנן",c:"אנשים"},
+{w:"מדענית",c:"אנשים"},{w:"ארכיאולוג",c:"אנשים"},{w:"שוער",c:"אנשים"},{w:"מכונאי",c:"אנשים"},{w:"אופה",c:"אנשים"},{w:"דייג",c:"אנשים"},{w:"חייל",c:"אנשים"},{w:"חקלאי",c:"אנשים"},{w:"מנצח",c:"אנשים"},{w:"חובש",c:"אנשים"},
+{w:"נהג מונית",c:"אנשים"},{w:"סוכן חשאי",c:"אנשים"},{w:"בדרן",c:"אנשים"},{w:"ספרנית",c:"אנשים"},{w:"מטפס הרים",c:"אנשים"},{w:"ציידת",c:"אנשים"},{w:"פסלת",c:"אנשים"},{w:"קוסמת",c:"אנשים"},{w:"נזיר",c:"אנשים"},{w:"כלכלן",c:"אנשים"},
+{w:"כריש",c:"חיות"},{w:"פלמינגו",c:"חיות"},{w:"זיקית",c:"חיות"},{w:"קיפוד",c:"חיות"},{w:"תמנון",c:"חיות"},{w:"דולפין",c:"חיות"},{w:"פינגווין",c:"חיות"},{w:"נמלה",c:"חיות"},{w:"עטלף",c:"חיות"},{w:"ג'ירפה",c:"חיות"},
+{w:"סוס ים",c:"חיות"},{w:"נחש",c:"חיות"},{w:"תוכי",c:"חיות"},{w:"עקרב",c:"חיות"},{w:"פרפר",c:"חיות"},{w:"צב",c:"חיות"},{w:"ארנב",c:"חיות"},{w:"נשר",c:"חיות"},{w:"לטאה",c:"חיות"},{w:"תנין",c:"חיות"},
+{w:"זאב",c:"חיות"},{w:"שועל",c:"חיות"},{w:"דוב",c:"חיות"},{w:"נמר",c:"חיות"},{w:"קנגורו",c:"חיות"},{w:"קרנף",c:"חיות"},{w:"ינשוף",c:"חיות"},{w:"עכביש",c:"חיות"},{w:"חילזון",c:"חיות"},{w:"סנאי",c:"חיות"},
+{w:"מדוזה",c:"חיות"},{w:"כלב ים",c:"חיות"},{w:"חמלאון",c:"חיות"},{w:"היפופוטם",c:"חיות"},{w:"שפן",c:"חיות"},{w:"יונה",c:"חיות"},{w:"חתול",c:"חיות"},{w:"ברדלס",c:"חיות"},{w:"חדקן",c:"חיות"},{w:"ציפור דרור",c:"חיות"},
+{w:"פנדה",c:"חיות"},{w:"לוויתן",c:"חיות"},{w:"עורב",c:"חיות"},{w:"סלמנדרה",c:"חיות"},{w:"תרנגול",c:"חיות"},{w:"טווס",c:"חיות"},{w:"גמל",c:"חיות"},{w:"חמור",c:"חיות"},{w:"כבשה",c:"חיות"},{w:"צבי",c:"חיות"},
+{w:"סוס",c:"חיות"},{w:"כלב",c:"חיות"},{w:"תנשמת",c:"חיות"},{w:"שלדג",c:"חיות"},{w:"דרקון",c:"חיות"},{w:"חד קרן",c:"חיות"},{w:"אלמוג",c:"חיות"},{w:"חזיר בר",c:"חיות"},{w:"פוניי",c:"חיות"},{w:"נדנדן",c:"חיות"},
+{w:"אי בודד",c:"מקומות"},{w:"הר געש",c:"מקומות"},{w:"מוזיאון",c:"מקומות"},{w:"אצטדיון",c:"מקומות"},{w:"תחנת חלל",c:"מקומות"},{w:"מדבר",c:"מקומות"},{w:"קניון",c:"מקומות"},{w:"בית קפה",c:"מקומות"},{w:"מערה",c:"מקומות"},{w:"מגדלור",c:"מקומות"},
+{w:"גן חיות",c:"מקומות"},{w:"נמל תעופה",c:"מקומות"},{w:"ספרייה",c:"מקומות"},{w:"פארק שעשועים",c:"מקומות"},{w:"חוף ים",c:"מקומות"},{w:"תיאטרון",c:"מקומות"},{w:"תחנת רכבת",c:"מקומות"},{w:"מעבדה",c:"מקומות"},{w:"קרקס",c:"מקומות"},{w:"בריכה",c:"מקומות"},
+{w:"מכולת",c:"מקומות"},{w:"מספרה",c:"מקומות"},{w:"מוסך",c:"מקומות"},{w:"לונה פארק",c:"מקומות"},{w:"מקלט",c:"מקומות"},{w:"גג",c:"מקומות"},{w:"מרתף",c:"מקומות"},{w:"בנק",c:"מקומות"},{w:"מזרקה",c:"מקומות"},{w:"שוק פשפשים",c:"מקומות"},
+{w:"בית חולים",c:"מקומות"},{w:"כלא",c:"מקומות"},{w:"מסעדה",c:"מקומות"},{w:"בית ספר",c:"מקומות"},{w:"בית כנסת",c:"מקומות"},{w:"יער",c:"מקומות"},{w:"טירה",c:"מקומות"},{w:"פיצרייה",c:"מקומות"},{w:"חדר בריחה",c:"מקומות"},{w:"בית מלון",c:"מקומות"},
+{w:"אקווריום",c:"מקומות"},{w:"מגדל",c:"מקומות"},{w:"נמל",c:"מקומות"},{w:"מנהרה",c:"מקומות"},{w:"גשר",c:"מקומות"},{w:"קולנוע",c:"מקומות"},{w:"מגלשת מים",c:"מקומות"},{w:"דואר",c:"מקומות"},{w:"כיכר העיר",c:"מקומות"},{w:"תחנת דלק",c:"מקומות"},
+{w:"מטריה",c:"חפצים"},{w:"משקפת",c:"חפצים"},{w:"שעון חול",c:"חפצים"},{w:"טלסקופ",c:"חפצים"},{w:"שלט רחוק",c:"חפצים"},{w:"אוזניות",c:"חפצים"},{w:"מפתח",c:"חפצים"},{w:"נר",c:"חפצים"},{w:"גלשן",c:"חפצים"},{w:"סקייטבורד",c:"חפצים"},
+{w:"גיטרה",c:"חפצים"},{w:"מצפן",c:"חפצים"},{w:"פנס",c:"חפצים"},{w:"מכחול",c:"חפצים"},{w:"ארנק",c:"חפצים"},{w:"שרשרת",c:"חפצים"},{w:"מגבת",c:"חפצים"},{w:"סרגל",c:"חפצים"},{w:"חליל",c:"חפצים"},{w:"כפכפים",c:"חפצים"},
+{w:"תרמיל",c:"חפצים"},{w:"ערסל",c:"חפצים"},{w:"משרוקית",c:"חפצים"},{w:"פטיש",c:"חפצים"},{w:"בלון",c:"חפצים"},{w:"קולב",c:"חפצים"},{w:"סולם",c:"חפצים"},{w:"מדבקה",c:"חפצים"},{w:"עפרון",c:"חפצים"},{w:"מספריים",c:"חפצים"},
+{w:"כדור בועט",c:"חפצים"},{w:"מחברת",c:"חפצים"},{w:"שמשייה",c:"חפצים"},{w:"מעטפה",c:"חפצים"},{w:"מיקרוסקופ",c:"חפצים"},{w:"מצית",c:"חפצים"},{w:"שעון מעורר",c:"חפצים"},{w:"מראה",c:"חפצים"},{w:"מנעול",c:"חפצים"},{w:"דגל",c:"חפצים"},
+{w:"כובע",c:"חפצים"},{w:"משקפי שמש",c:"חפצים"},{w:"מטען",c:"חפצים"},{w:"כרית",c:"חפצים"},{w:"שמיכה",c:"חפצים"},{w:"מזוודה",c:"חפצים"},{w:"צעצוע",c:"חפצים"},{w:"תמונה",c:"חפצים"},{w:"מגנט",c:"חפצים"},{w:"מהדק",c:"חפצים"},
+{w:"סושי",c:"אוכל"},{w:"פלאפל",c:"אוכל"},{w:"שוקולד",c:"אוכל"},{w:"פופקורן",c:"אוכל"},{w:"קרמבו",c:"אוכל"},{w:"פיצה",c:"אוכל"},{w:"שקשוקה",c:"אוכל"},{w:"גלידה",c:"אוכל"},{w:"צ'יפס",c:"אוכל"},{w:"המבורגר",c:"אוכל"},
+{w:"בייגלה",c:"אוכל"},{w:"שווארמה",c:"אוכל"},{w:"בורקס",c:"אוכל"},{w:"חומוס",c:"אוכל"},{w:"וופל",c:"אוכל"},{w:"סמוזי",c:"אוכל"},{w:"שניצל",c:"אוכל"},{w:"ג'חנון",c:"אוכל"},{w:"סביח",c:"אוכל"},{w:"פנקייק",c:"אוכל"},
+{w:"שוקו",c:"אוכל"},{w:"ספגטי",c:"אוכל"},{w:"חביתה",c:"אוכל"},{w:"סופגנייה",c:"אוכל"},{w:"חלה",c:"אוכל"},{w:"טחינה",c:"אוכל"},{w:"אבטיח",c:"אוכל"},{w:"מרק",c:"אוכל"},{w:"קרואסון",c:"אוכל"},{w:"מילקשייק",c:"אוכל"},
+{w:"טוסט",c:"אוכל"},{w:"מלבי",c:"אוכל"},{w:"נקניקייה",c:"אוכל"},{w:"כותנת סוכר",c:"אוכל"},{w:"צ'ורוס",c:"אוכל"},{w:"סלט",c:"אוכל"},{w:"במבה",c:"אוכל"},{w:"ביסלי",c:"אוכל"},{w:"נאצ'וס",c:"אוכל"},{w:"לימונדה",c:"אוכל"},
+{w:"שוקו חם",c:"אוכל"},{w:"עוגת גבינה",c:"אוכל"},{w:"סופלה",c:"אוכל"},{w:"ממתק חמוץ",c:"אוכל"},{w:"מקרון",c:"אוכל"},{w:"בננה",c:"אוכל"},{w:"קפה",c:"אוכל"},{w:"תירס",c:"אוכל"},{w:"לחמניה",c:"אוכל"},{w:"קוגל",c:"אוכל"},
+{w:"חלום",c:"מושגים"},{w:"קנאה",c:"מושגים"},{w:"אומץ",c:"מושגים"},{w:"הרפתקה",c:"מושגים"},{w:"סקרנות",c:"מושגים"},{w:"גאווה",c:"מושגים"},{w:"בושה",c:"מושגים"},{w:"שגרה",c:"מושגים"},{w:"מהפכה",c:"מושגים"},{w:"תחרות",c:"מושגים"},
+{w:"סליחה",c:"מושגים"},{w:"שעמום",c:"מושגים"},{w:"חוצפה",c:"מושגים"},{w:"גורל",c:"מושגים"},{w:"אחריות",c:"מושגים"},{w:"פחד",c:"מושגים"},{w:"תקווה",c:"מושגים"},{w:"געגוע",c:"מושגים"},{w:"דמיון",c:"מושגים"},{w:"כעס",c:"מושגים"},
+{w:"אמפתיה",c:"מושגים"},{w:"אכזבה",c:"מושגים"},{w:"ריגוש",c:"מושגים"},{w:"חירות",c:"מושגים"},{w:"בדידות",c:"מושגים"},{w:"נוסטלגיה",c:"מושגים"},{w:"עצלנות",c:"מושגים"},{w:"השראה",c:"מושגים"},{w:"נקמה",c:"מושגים"},{w:"אמונה",c:"מושגים"},
+{w:"מצפון",c:"מושגים"},{w:"עקשנות",c:"מושגים"},{w:"מבוכה",c:"מושגים"},{w:"התרגשות",c:"מושגים"},{w:"פרידה",c:"מושגים"},{w:"מחויבות",c:"מושגים"},{w:"כישרון",c:"מושגים"},{w:"חופש",c:"מושגים"},{w:"אושר",c:"מושגים"},{w:"עצב",c:"מושגים"},
+{w:"בגידה",c:"מושגים"},{w:"כבוד",c:"מושגים"},{w:"ביטחון",c:"מושגים"},{w:"חיבור",c:"מושגים"},{w:"הכרת תודה",c:"מושגים"},{w:"אינטואיציה",c:"מושגים"},{w:"הזדהות",c:"מושגים"},{w:"סודיות",c:"מושגים"},
+{w:"כדורסל",c:"ספורט"},{w:"גלישה",c:"ספורט"},{w:"שחמט",c:"ספורט"},{w:"מרתון",c:"ספורט"},{w:"באולינג",c:"ספורט"},{w:"יוגה",c:"ספורט"},{w:"פארקור",c:"ספורט"},{w:"ריקוד",c:"ספורט"},{w:"צלילה",c:"ספורט"},{w:"רכיבה",c:"ספורט"},
+{w:"כדורעף",c:"ספורט"},{w:"הוקי",c:"ספורט"},{w:"סקי",c:"ספורט"},{w:"טניס",c:"ספורט"},{w:"שייט",c:"ספורט"},{w:"קאראטה",c:"ספורט"},{w:"שחייה",c:"ספורט"},{w:"איגרוף",c:"ספורט"},{w:"טיפוס",c:"ספורט"},{w:"אופני הרים",c:"ספורט"},
+{w:"סנפלינג",c:"ספורט"},{w:"טרמפולינה",c:"ספורט"},{w:"ג'וגלינג",c:"ספורט"},{w:"פנטומימה",c:"ספורט"},{w:"דארטס",c:"ספורט"},{w:"ביליארד",c:"ספורט"},{w:"גלגיליות",c:"ספורט"},{w:"קפוארה",c:"ספורט"},{w:"אתלטיקה",c:"ספורט"},{w:"רוגבי",c:"ספורט"},
+{w:"כדורגל",c:"ספורט"},{w:"גולף",c:"ספורט"},{w:"בדמינטון",c:"ספורט"},{w:"סומו",c:"ספורט"},{w:"ווינדסרף",c:"ספורט"},{w:"רפטינג",c:"ספורט"},{w:"קשתות",c:"ספורט"},{w:"כדור הנדל",c:"ספורט"},{w:"סנואו בורד",c:"ספורט"},{w:"פיינטבול",c:"ספורט"},
+{w:"רובוט",c:"טכנולוגיה"},{w:"הולוגרמה",c:"טכנולוגיה"},{w:"וירוס",c:"טכנולוגיה"},{w:"חור שחור",c:"טכנולוגיה"},{w:"דרון",c:"טכנולוגיה"},{w:"בינה מלאכותית",c:"טכנולוגיה"},{w:"סלפי",c:"טכנולוגיה"},{w:"מימ",c:"טכנולוגיה"},{w:"סטרימינג",c:"טכנולוגיה"},{w:"אפליקציה",c:"טכנולוגיה"},
+{w:"אימוג'י",c:"טכנולוגיה"},{w:"פילטר",c:"טכנולוגיה"},{w:"באג",c:"טכנולוגיה"},{w:"פיקסל",c:"טכנולוגיה"},{w:"ענן",c:"טכנולוגיה"},{w:"גיימר",c:"טכנולוגיה"},{w:"אווטאר",c:"טכנולוגיה"},{w:"פודקאסט",c:"טכנולוגיה"},{w:"לייק",c:"טכנולוגיה"},{w:"טיקטוקר",c:"טכנולוגיה"},
+{w:"GPS",c:"טכנולוגיה"},{w:"וויפי",c:"טכנולוגיה"},{w:"האשטאג",c:"טכנולוגיה"},{w:"לוויין",c:"טכנולוגיה"},{w:"כוח משיכה",c:"טכנולוגיה"},{w:"מציאות מדומה",c:"טכנולוגיה"},{w:"סרטון ויראלי",c:"טכנולוגיה"},{w:"נוטיפיקציה",c:"טכנולוגיה"},{w:"צ'אטבוט",c:"טכנולוגיה"},{w:"אלגוריתם",c:"טכנולוגיה"},
+{w:"בלוטות'",c:"טכנולוגיה"},{w:"סיסמה",c:"טכנולוגיה"},{w:"קוד QR",c:"טכנולוגיה"},{w:"טאבלט",c:"טכנולוגיה"},{w:"מדפסת תלת מימד",c:"טכנולוגיה"},{w:"סטורי",c:"טכנולוגיה"},{w:"רשת חברתית",c:"טכנולוגיה"},{w:"מסך מגע",c:"טכנולוגיה"},{w:"ספאם",c:"טכנולוגיה"},{w:"אנבוקסינג",c:"טכנולוגיה"},
+{w:"שבירת קרח",c:"ביטויים"},{w:"דקה תשעים",c:"ביטויים"},{w:"לשבור שיא",c:"ביטויים"},{w:"קצה הקרחון",c:"ביטויים"},{w:"לב שבור",c:"ביטויים"},{w:"ראש גדול",c:"ביטויים"},{w:"עולם הפוך",c:"ביטויים"},{w:"דרך ארוכה",c:"ביטויים"},{w:"סוף טוב",c:"ביטויים"},{w:"קו אדום",c:"ביטויים"},
+{w:"חתול בשק",c:"ביטויים"},{w:"כדור שלג",c:"ביטויים"},{w:"לילה לבן",c:"ביטויים"},{w:"קפיצת ראש",c:"ביטויים"},{w:"לב זהב",c:"ביטויים"},{w:"אור ירוק",c:"ביטויים"},{w:"סוד כמוס",c:"ביטויים"},{w:"חיוך מזויף",c:"ביטויים"},{w:"עין הסערה",c:"ביטויים"},{w:"יד ימין",c:"ביטויים"},
+{w:"כוכב נופל",c:"ביטויים"},{w:"קשת בענן",c:"ביטויים"},{w:"מפל מים",c:"ביטויים"},{w:"בועות סבון",c:"ביטויים"},{w:"גשר צר",c:"ביטויים"},{w:"נקודת אור",c:"ביטויים"},{w:"חלום בהקיץ",c:"ביטויים"},{w:"ברכת דרך",c:"ביטויים"},{w:"פרה קדושה",c:"ביטויים"},{w:"ריקוד על חבל",c:"ביטויים"},
+{w:"חומה בצורה",c:"ביטויים"},{w:"ברגע האחרון",c:"ביטויים"},{w:"מים שקטים",c:"ביטויים"},{w:"חושך מצרים",c:"ביטויים"},{w:"פה פעור",c:"ביטויים"},{w:"עולם ומלואו",c:"ביטויים"},{w:"רגל שמאל",c:"ביטויים"},{w:"ים של דמעות",c:"ביטויים"},{w:"כף היד",c:"ביטויים"},{w:"זמן אוויר",c:"ביטויים"},
+{w:"סופת ברקים",c:"טבע"},{w:"שלג",c:"טבע"},{w:"ליקוי חמה",c:"טבע"},{w:"זריחה",c:"טבע"},{w:"שקיעה",c:"טבע"},{w:"אורות צפון",c:"טבע"},{w:"רעידת אדמה",c:"טבע"},{w:"קרחון",c:"טבע"},
+{w:"צוללת",c:"רכבים"},{w:"רכבל",c:"רכבים"},{w:"כדור פורח",c:"רכבים"},{w:"מסוק",c:"רכבים"},{w:"אופנוע",c:"רכבים"},{w:"קורקינט",c:"רכבים"},{w:"רולרקוסטר",c:"רכבים"},{w:"מפרשית",c:"רכבים"},{w:"רכבת הרים",c:"רכבים"},{w:"מונית",c:"רכבים"},{w:"רכבת תחתית",c:"רכבים"},{w:"גלשן רוח",c:"רכבים"},
+{w:"קריוקי",c:"כיף"},{w:"מסיבת פיג'מות",c:"כיף"},{w:"מלחמת כריות",c:"כיף"},{w:"מסיבת הפתעה",c:"כיף"},{w:"מכונת זמן",c:"כיף"},{w:"שטיח מעופף",c:"כיף"},{w:"ארמון קרח",c:"כיף"},{w:"חדר סודי",c:"כיף"},{w:"ספינת פיראטים",c:"כיף"},{w:"מנורת קסמים",c:"כיף"}
+];
+
+const WPC=6, TC=100;
+function sh(a){for(let i=a.length-1;i>0;i--){const j=0|Math.random()*(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let pool=[...W];sh(pool);
+while(pool.length<TC*WPC)pool.push(...sh([...W]));
+
+let ci=0, selN=0, count=0;
+
+function gw(i){return pool.slice(i*WPC,i*WPC+WPC)}
+
+function renderCard(){
+  const ws=gw(ci);
+  const g=document.getElementById('wGrid');
+  g.innerHTML='';
+  ws.forEach((item,i)=>{
+    const r=document.createElement('div');
+    r.className=`wrow w${i+1}`;
+    if(selN>0&&(i+1)===selN)r.classList.add('hi');
+    r.innerHTML=`<span class="wnum">${i+1}</span><span class="wtxt">${item.w}</span><span class="wcat">${item.c}</span>`;
+    g.appendChild(r);
+  });
+  document.getElementById('cHdr').textContent=`כרטיסייה ${ci+1}`;
+}
+
+function selNum(n){
+  selN=n;
+  document.querySelectorAll('.num-btn').forEach((b,i)=>b.classList.toggle('sel',i+1===n));
+  renderCard();
+}
+
+function correct(){
+  count++;
+  document.getElementById('count').textContent=count;
+  ci++;if(ci>=TC){ci=0;sh(pool)}
+  renderCard();
+}
+
+function skip(){
+  ci++;if(ci>=TC){ci=0;sh(pool)}
+  renderCard();
+}
+
+function shuffleNew(){
+  sh(pool);ci=0;renderCard();
+}
+
+function resetCount(){
+  count=0;
+  document.getElementById('count').textContent=0;
+}
+
+renderCard();
+</script>
+</body>
+</html>
